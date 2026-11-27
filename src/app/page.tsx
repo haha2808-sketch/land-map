@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import type { Parcel, ParcelsResponse } from "@/lib/parcels";
-import ActLookup from "./ActLookup";
+import { judgeBuildability, getRoadRule } from "@/lib/building";
+import ActLookup, { type ActSummary } from "./ActLookup";
+import { BuildBadge, RoadConditions } from "./Buildability";
 
 const won = (n: number) => n.toLocaleString("ko-KR");
 
@@ -10,6 +12,7 @@ export default function Home() {
   const [data, setData] = useState<ParcelsResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<Parcel | null>(null);
+  const [act, setAct] = useState<ActSummary | null>(null);
 
   useEffect(() => {
     fetch("/api/parcels")
@@ -19,6 +22,8 @@ export default function Home() {
   }, []);
 
   const zones = (selected?.restrictions ?? []).flatMap((r) => (r.ucode ? [{ name: r.name, ucode: r.ucode }] : []));
+
+  const road = selected ? getRoadRule(selected.roadSideCode, selected.roadSideCodeNm) : null;
 
   const rows: [string, string][] = selected
     ? [
@@ -60,7 +65,10 @@ export default function Home() {
             <polygon
               key={p.pnu}
               points={p.polygon.map((pt) => pt.join(",")).join(" ")}
-              onClick={() => setSelected(p)}
+              onClick={() => {
+                setSelected(p);
+                setAct(null);
+              }}
               className={`cursor-pointer stroke-zinc-600 transition-colors ${
                 selected?.pnu === p.pnu ? "fill-sky-400" : "fill-emerald-200 hover:fill-emerald-300"
               }`}
@@ -72,6 +80,7 @@ export default function Home() {
         <aside className="rounded border border-zinc-300 p-3 text-sm">
           {selected ? (
             <>
+              <BuildBadge result={judgeBuildability(road, act)} />
               <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5">
                 {rows.map(([k, v]) => (
                   <div key={k} className="contents">
@@ -80,8 +89,9 @@ export default function Home() {
                   </div>
                 ))}
               </dl>
+              <RoadConditions road={road} nameFromData={selected.roadSideCodeNm} />
               {zones.length > 0 && (
-                <ActLookup key={selected.pnu} areaCd={selected.pnu.slice(0, 5)} zones={zones} />
+                <ActLookup key={selected.pnu} areaCd={selected.pnu.slice(0, 5)} zones={zones} onResult={setAct} />
               )}
             </>
           ) : (

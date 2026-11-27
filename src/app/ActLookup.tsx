@@ -7,7 +7,17 @@ type Zone = { name: string; ucode: string };
 
 // 선택한 필지의 지역지구(ucode)에서 특정 행위(예: 단독주택 건축)가 가능한지 토지이음 행위제한 서비스로 조회.
 // 행위명은 정확해야 하므로 먼저 키워드로 검색해 목록에서 고르게 함.
-export default function ActLookup({ areaCd, zones }: { areaCd: string; zones: Zone[] }) {
+export type ActSummary = { name: string; result: string; hasConditions: boolean };
+
+export default function ActLookup({
+  areaCd,
+  zones,
+  onResult,
+}: {
+  areaCd: string;
+  zones: Zone[];
+  onResult?: (r: ActSummary | null) => void;
+}) {
   const [ucode, setUcode] = useState(zones[0]?.ucode ?? "");
   const [kw, setKw] = useState("");
   const [names, setNames] = useState<string[] | null>(null);
@@ -37,6 +47,7 @@ export default function ActLookup({ areaCd, zones }: { areaCd: string; zones: Zo
     if (!kw.trim()) return;
     setItems(null);
     setPicked("");
+    onResult?.(null);
     const j = await getJson(`/api/land-use?q=${encodeURIComponent(kw.trim())}`);
     if (j) setNames(j.names);
   }
@@ -44,12 +55,17 @@ export default function ActLookup({ areaCd, zones }: { areaCd: string; zones: Zo
   async function pick(name: string, code = ucode) {
     setPicked(name);
     setItems(null);
+    onResult?.(null);
     const j = await getJson(
       `/api/land-use?areaCd=${areaCd}&ucode=${encodeURIComponent(code)}&act=${encodeURIComponent(name)}`,
     );
     if (j) {
       setItems(j.items);
       setNoResult(j.noResult);
+      // 여러 건이면 "불가"가 있는 것을 우선, 아니면 첫 건을 종합 판정에 사용
+      const items: ActRestriction[] = j.items;
+      const worst = items.find((i) => i.result.includes("불가")) ?? items[0];
+      onResult?.(worst ? { name, result: worst.result, hasConditions: worst.conditions.length > 0 } : null);
     }
   }
 

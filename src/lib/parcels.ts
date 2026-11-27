@@ -12,6 +12,7 @@ export type Parcel = {
   ladUseSittnNm: string; // 토지이용상황
   tpgrphHgCodeNm: string; // 지형높이 (사용자의 "지세"에 해당한다고 추정)
   tpgrphFrmCodeNm: string; // 지형형상
+  roadSideCode: string; // 도로접면 코드(01~12, 개별공시지가 조사·산정지침 전산코드와 같은 체계로 보임)
   roadSideCodeNm: string; // 도로접면
   lndpclAr: number; // 토지면적(㎡)
   pblntfPclnd: number; // 개별공시지가(원/㎡)
@@ -39,7 +40,8 @@ export const SAMPLE_PARCELS: Parcel[] = [
     ladUseSittnNm: "단독주택",
     tpgrphHgCodeNm: "평지",
     tpgrphFrmCodeNm: "정방형",
-    roadSideCodeNm: "세로(가)",
+    roadSideCode: "08",
+    roadSideCodeNm: "세로한면(가)",
     lndpclAr: 198.5,
     pblntfPclnd: 1250000,
     stdrYear: "2025",
@@ -53,6 +55,7 @@ export const SAMPLE_PARCELS: Parcel[] = [
     ladUseSittnNm: "전",
     tpgrphHgCodeNm: "완경사",
     tpgrphFrmCodeNm: "사다리형",
+    roadSideCode: "12",
     roadSideCodeNm: "맹지",
     lndpclAr: 640,
     pblntfPclnd: 85000,
@@ -67,6 +70,7 @@ export const SAMPLE_PARCELS: Parcel[] = [
     ladUseSittnNm: "답",
     tpgrphHgCodeNm: "저지",
     tpgrphFrmCodeNm: "부정형",
+    roadSideCode: "06",
     roadSideCodeNm: "소로한면",
     lndpclAr: 1210,
     pblntfPclnd: 62000,
@@ -81,6 +85,7 @@ export const SAMPLE_PARCELS: Parcel[] = [
     ladUseSittnNm: "상업용",
     tpgrphHgCodeNm: "평지",
     tpgrphFrmCodeNm: "가로장방형",
+    roadSideCode: "04",
     roadSideCodeNm: "중로한면",
     lndpclAr: 330,
     pblntfPclnd: 3400000,
