@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Parcel, ParcelsResponse } from "@/lib/parcels";
+import ActLookup from "./ActLookup";
 
 const won = (n: number) => n.toLocaleString("ko-KR");
 
@@ -16,6 +17,8 @@ export default function Home() {
       .then(setData)
       .catch((e) => setError(`데이터를 불러오지 못했습니다 (${e.message})`));
   }, []);
+
+  const zones = (selected?.restrictions ?? []).flatMap((r) => (r.ucode ? [{ name: r.name, ucode: r.ucode }] : []));
 
   const rows: [string, string][] = selected
     ? [
@@ -68,14 +71,19 @@ export default function Home() {
 
         <aside className="rounded border border-zinc-300 p-3 text-sm">
           {selected ? (
-            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5">
-              {rows.map(([k, v]) => (
-                <div key={k} className="contents">
-                  <dt className="text-zinc-500">{k}</dt>
-                  <dd className="whitespace-pre-line break-all font-medium">{v}</dd>
-                </div>
-              ))}
-            </dl>
+            <>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5">
+                {rows.map(([k, v]) => (
+                  <div key={k} className="contents">
+                    <dt className="text-zinc-500">{k}</dt>
+                    <dd className="whitespace-pre-line break-all font-medium">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              {zones.length > 0 && (
+                <ActLookup key={selected.pnu} areaCd={selected.pnu.slice(0, 5)} zones={zones} />
+              )}
+            </>
           ) : (
             <p className="text-zinc-500">필지를 클릭하면 토지특성과 공시지가가 표시됩니다.</p>
           )}
