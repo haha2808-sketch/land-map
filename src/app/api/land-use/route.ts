@@ -12,7 +12,7 @@ export async function GET(request: Request) {
     const kw = q.trim();
     if (kw.length < 1 || kw.length > 30) return Response.json({ ok: false, message: "검색어는 1~30자" }, { status: 400 });
     const r = await searchActNames(kw);
-    return Response.json(r, { status: r.ok ? 200 : r.code === "RATE_LIMIT" ? 429 : 502 });
+    return Response.json(r, { status: r.ok ? 200 : r.code === "RATE_LIMIT" ? 429 : r.code === "BLOCKED" ? 503 : 502 });
   }
 
   const areaCd = sp.get("areaCd") ?? "";
@@ -22,5 +22,5 @@ export async function GET(request: Request) {
     return Response.json({ ok: false, message: "areaCd(숫자 5자리), ucode, act를 확인하세요." }, { status: 400 });
   }
   const r = await lookupActRestriction(areaCd, ucode, act);
-  return Response.json(r, { status: r.ok ? 200 : r.code === "RATE_LIMIT" ? 429 : 502 });
+  return Response.json(r, { status: r.ok ? 200 : r.code === "RATE_LIMIT" ? 429 : r.code === "BLOCKED" ? 503 : 502 });
 }

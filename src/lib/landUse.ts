@@ -1,4 +1,6 @@
 // 토지이음 토지이용규제 행위제한 서비스(공공데이터포털) 호출. 서버에서만 사용할 것(키 노출 방지).
+import { createGuard } from "./callGuard";
+
 // 명세: 토지이음 표준연계모듈 연계가이드(2024.02) — HANDOFF.md 참고.
 // 실호출로 확인한 것: 응답은 EUC-KR, areaCd·landUseNm 필수, landUseNm은 정확한 행위명이어야 함
 // (없으면 NODE_DESC가 "검색결과 없음"), 초당 요청 제한 초과 시 HTTP 429.
@@ -16,9 +18,11 @@ export type ActRestriction = {
   conditions: string[]; // 조건·제한·예외사항
 };
 
+type CallError = "NO_KEY" | "RATE_LIMIT" | "UPSTREAM" | "BLOCKED";
+
 export type ActLookupResult =
   | { ok: true; items: ActRestriction[]; noResult: boolean }
-  | { ok: false; code: "NO_KEY" | "RATE_LIMIT" | "UPSTREAM"; message: string };
+  | { ok: false; code: CallError; message: string };
 
 const tag = (s: string, name: string) =>
   (s.match(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`)) ?? [])[1]?.trim() ?? "";
@@ -46,20 +50,37 @@ function throttled<T>(fn: () => Promise<T>): Promise<T> {
   return run;
 }
 
-type CallResult = { ok: true; xml: string } | { ok: false; error: "NO_KEY" | "RATE_LIMIT" | "UPSTREAM" };
+type CallResult = { ok: true; xml: string } | { ok: false; error: CallError };
+
+// 연속 실패가 10번이 되면 1시간 동안 외부 호출을 중단(쿼터 보호). 성공하면 초기화.
+const guard = createGuard("data.go.kr-landuse", { maxFailures: 10, cooldownMs: 60 * 60 * 1000 });
 
 async function call(path: string, params: Record<string, string>): Promise<CallResult> {
   const key = process.env.DATA_GO_KR_SERVICE_KEY;
   if (!key) return { ok: false, error: "NO_KEY" };
+  if (!guard.canCall()) return { ok: false, error: "BLOCKED" };
   const url = `${BASE}/${path}?${new URLSearchParams({ serviceKey: key, ...params })}`;
-  const res = await throttled(() => fetch(url, { cache: "no-store" }));
-  if (res.status === 429) return { ok: false, error: "RATE_LIMIT" };
-  if (!res.ok) return { ok: false, error: "UPSTREAM" };
-  const xml = new TextDecoder("euc-kr").decode(await res.arrayBuffer());
-  if (xml.includes("<OpenAPI_ServiceResponse>") || xml.includes("<ERROR_CODE>")) {
+  try {
+    const res = await throttled(() => fetch(url, { cache: "no-store" }));
+    if (res.status === 429) {
+      guard.failure();
+      return { ok: false, error: "RATE_LIMIT" };
+    }
+    if (!res.ok) {
+      guard.failure();
+      return { ok: false, error: "UPSTREAM" };
+    }
+    const xml = new TextDecoder("euc-kr").decode(await res.arrayBuffer());
+    if (xml.includes("<OpenAPI_ServiceResponse>") || xml.includes("<ERROR_CODE>")) {
+      guard.failure();
+      return { ok: false, error: "UPSTREAM" };
+    }
+    guard.success();
+    return { ok: true, xml };
+  } catch {
+    guard.failure();
     return { ok: false, error: "UPSTREAM" };
   }
-  return { ok: true, xml };
 }
 
 async function cached<T>(k: string, fn: () => Promise<T>): Promise<T> {
@@ -75,6 +96,7 @@ const errMsg = {
   NO_KEY: "DATA_GO_KR_SERVICE_KEY가 설정되지 않았습니다.",
   RATE_LIMIT: "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
   UPSTREAM: "토지이음 서비스에서 오류가 왔습니다.",
+  BLOCKED: "연속 실패가 10번을 넘어 외부 호출을 잠시 중단했습니다(쿼터 보호). 나중에 다시 시도해 주세요.",
 } as const;
 
 /** 지역지구(ucode)별, 행위명별 가능 여부와 조건을 조회. areaCd는 시군구코드(PNU 앞 5자리). */
@@ -111,7 +133,7 @@ export function lookupActRestriction(areaCd: string, ucode: string, landUseNm: s
 
 /** 키워드로 토지이용행위 이름 검색(정확한 행위명을 찾기 위함). */
 export function searchActNames(q: string) {
-  return cached<{ ok: true; names: string[] } | { ok: false; code: "NO_KEY" | "RATE_LIMIT" | "UPSTREAM"; message: string }>(
+  return cached<{ ok: true; names: string[] } | { ok: false; code: CallError; message: string }>(
     `names:${q}`,
     async () => {
       const r = await call("DTsearchLunCd", { pageNum: "1", numOfRows: "30", landUseNm: q });
