@@ -36,29 +36,15 @@
 - 법인 소속 여부에 따른 겸업·광고 규정. 사이트를 외부 공개하기 전에 사용자가 확인해야 함.
 - 사이트를 공개할 때 AVM 결과를 '감정평가'처럼 표방하면 문제될 수 있음. 관련 조항은 확인하지 못했으므로 공개 전 확인 필요.
 
-## 회사 컴퓨터 최초 설정 순서 (아직 하지 않음)
+## 회사 컴퓨터에서 이어서 하려면 (나중에)
 
-### 제일 처음 할 일 (프로젝트를 내려받기 전)
-- 회사 컴퓨터에는 이 저장소가 아직 없으므로, 이 문서를 보려면 브라우저에서 https://github.com/haha2808-sketch/land-map 에 로그인(haha2808-sketch)해 HANDOFF.md를 열어 볼 것. 저장소가 비공개라 로그인 없이는 보이지 않음.
-- A. **회사 규정 확인**: 프로그램 설치 허용 여부, GitHub 접속 허용 여부, 회사 컴퓨터에서 개인 프로젝트를 작업해도 되는지. 하나라도 막혀 있으면 아래를 진행하지 말고 사용자에게 알릴 것.
-- B. **VS Code와 Claude Code 확장이 설치되어 있고 로그인되어 있는지 확인.** 없으면 설치와 로그인부터.
-- C. **작업 폴더 위치 정하기**: 프로젝트를 내려받을 폴더를 정함. 한글이 없는 경로(예: `C:\work`)를 권장하고, OneDrive 같은 자동 동기화 폴더 안은 피할 것(`node_modules`가 커서 동기화가 느려지거나 충돌할 수 있음. 일반적인 권장 사항이며 이 회사 환경에서 확인한 것은 아님).
-- 위 A~C가 끝난 뒤 아래 1번부터 진행.
+1. Node.js와 Git을 설치한다.
+2. 터미널에서 `git clone https://github.com/haha2808-sketch/land-map.git` 을 실행한다. 처음 한 번은 GitHub 로그인(haha2808-sketch)이 필요하다.
+3. 폴더 안에서 `npm install` 을 실행한다.
+4. `.env.example` 을 복사해 `.env.local` 을 만들고 API 키를 다시 입력한다. 키는 채팅창에 붙여 넣지 말 것.
+5. 이후에는 퇴근 전에 올리고(`git push`) 출근 후에 받는다(`git pull`).
 
-### 설치와 내려받기
-1. Node.js(LTS)와 Git 설치. 설치 후 VS Code를 완전히 닫았다가 다시 열기.
-   - 설치 명령 예: `winget install --id OpenJS.NodeJS.LTS -e` / `winget install --id Git.Git -e` (winget이 막혀 있으면 nodejs.org, git-scm.com에서 직접 설치)
-2. 저장소 내려받기: `git clone https://github.com/haha2808-sketch/land-map.git` (처음에는 GitHub 로그인 창이 뜨면 haha2808-sketch로 승인)
-3. 폴더 안에서 `npm install`
-4. `.env.example`을 복사해 `.env.local`을 만들고 `VWORLD_API_KEY=` 뒤에 키 입력. 키는 Git에 올라가지 않으므로 회사 컴퓨터에서 다시 입력해야 하며, 채팅창에 붙여 넣지 말 것.
-5. Git 이름/이메일은 컴퓨터마다 따로 설정해야 함. 집 컴퓨터와 같은 값을 쓰려면 이 폴더 안에서
-   `git config user.name "haha2808-sketch"` / `git config user.email "haha2808-sketch@users.noreply.github.com"`
-6. 개발 서버 확인: `npm run dev` 후 브라우저에서 http://localhost:3000
-
-## 두 컴퓨터 오가는 방법
-- 작업을 마칠 때: 변경 내용을 저장(commit)하고 올리기(`git push`)
-- 작업을 시작할 때: 가장 먼저 `git pull`로 최신 상태 받기
-- 올리지 않고 컴퓨터를 옮기면 변경 내용이 서로 어긋날 수 있으니, 컴퓨터를 옮기기 전에는 꼭 push할 것.
+참고: 이 저장소는 비공개라, 내려받기 전에 이 문서를 보려면 GitHub에 로그인해서 열어야 한다.
 
 ## 환경 주의
 - 집 컴퓨터에서 VS Code 터미널이 Git/Node를 못 찾으면 VS Code를 완전히 닫았다가 다시 열기. 임시로는
