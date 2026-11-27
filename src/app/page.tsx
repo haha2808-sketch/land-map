@@ -26,6 +26,10 @@ export default function Home() {
         ["지세(지형높이)", selected.tpgrphHgCodeNm],
         ["형상", selected.tpgrphFrmCodeNm],
         ["도로접면", selected.roadSideCodeNm],
+        [
+          "공법상제한",
+          selected.restrictions.map((r) => `${r.name} (${r.cnflcAtNm})`).join("\n") || "해당 없음",
+        ],
         ["면적", `${selected.lndpclAr.toLocaleString("ko-KR")} ㎡`],
         [`개별공시지가(${selected.stdrYear})`, `${won(selected.pblntfPclnd)} 원/㎡`],
       ]
@@ -68,7 +72,7 @@ export default function Home() {
               {rows.map(([k, v]) => (
                 <div key={k} className="contents">
                   <dt className="text-zinc-500">{k}</dt>
-                  <dd className="break-all font-medium">{v}</dd>
+                  <dd className="whitespace-pre-line break-all font-medium">{v}</dd>
                 </div>
               ))}
             </dl>

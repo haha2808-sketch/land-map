@@ -14,6 +14,10 @@ export type Parcel = {
   lndpclAr: number; // 토지면적(㎡)
   pblntfPclnd: number; // 개별공시지가(원/㎡)
   stdrYear: string; // 기준연도
+  // 공법상제한(토지이용계획): 브이월드 "토지이용계획속성조회"(getLandUseAttr) 응답 항목
+  // prposAreaDstrcCodeNm(용도지역지구명) + cnflcAtNm(저촉여부: 포함/저촉/접합)
+  // 출처: https://www.vworld.kr/dtna/dtna_apiSvcFc_s001.do?apiNum=51
+  restrictions: { name: string; cnflcAtNm: string }[];
   // 화면용 간이 도형: 0~100 좌표의 꼭짓점 목록 (실제 연동 시 연속지적도 도형으로 교체)
   polygon: [number, number][];
 };
@@ -36,6 +40,7 @@ export const SAMPLE_PARCELS: Parcel[] = [
     lndpclAr: 198.5,
     pblntfPclnd: 1250000,
     stdrYear: "2025",
+    restrictions: [{ name: "제1종일반주거지역", cnflcAtNm: "포함" }, { name: "가축사육제한구역(가상)", cnflcAtNm: "저촉" }],
     polygon: [[5, 5], [45, 5], [45, 40], [5, 40]],
   },
   {
@@ -49,6 +54,7 @@ export const SAMPLE_PARCELS: Parcel[] = [
     lndpclAr: 640,
     pblntfPclnd: 85000,
     stdrYear: "2025",
+    restrictions: [{ name: "계획관리지역", cnflcAtNm: "포함" }, { name: "개발제한구역(가상)", cnflcAtNm: "저촉" }],
     polygon: [[50, 5], [95, 5], [90, 45], [50, 40]],
   },
   {
@@ -62,6 +68,7 @@ export const SAMPLE_PARCELS: Parcel[] = [
     lndpclAr: 1210,
     pblntfPclnd: 62000,
     stdrYear: "2025",
+    restrictions: [{ name: "농림지역", cnflcAtNm: "포함" }],
     polygon: [[5, 48], [60, 45], [65, 95], [5, 95]],
   },
   {
@@ -75,6 +82,7 @@ export const SAMPLE_PARCELS: Parcel[] = [
     lndpclAr: 330,
     pblntfPclnd: 3400000,
     stdrYear: "2025",
+    restrictions: [{ name: "일반상업지역", cnflcAtNm: "포함" }, { name: "방화지구(가상)", cnflcAtNm: "포함" }],
     polygon: [[68, 50], [95, 52], [95, 95], [68, 95]],
   },
 ];
